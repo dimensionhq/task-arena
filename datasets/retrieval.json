@@ -1,0 +1,262 @@
+[
+    {
+        "prompt": "How does our desktop app offline queue work?",
+        "expected_response": "Actions are saved locally in SQLite with WAL mode. When offline, actions queue up (max 5,000 items). On reconnect, they sync with exponential backoff + jitter, using idempotency keys. For conflicts, the Final spec uses operational transform (CRDT-based), not last-writer-wins - that was only in v1. Conflict UI shows both versions and lets users pick or merge.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What desktop app telemetry events do we collect?",
+        "expected_response": "Final spec (v0.2 schema): consent_changed (new), app_started (with cold_start_ms timing), command_run (includes duration, success, offline flag), and queue_synced (with queued/success/failure counts). Early v1 only mentioned app_started and command_run. PII is off by default with consent dialog on first run.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What were our perf targets for the desktop app across versions?",
+        "expected_response": "V1 targets: <2s cold start (M1), ~3s (older i5), memory under 350MB with spikes ok, palette <100ms ideally. Final targets (much better): <700ms cold start (M1 Pro), <1.3s (i5 8th gen), 180-220MB memory steady state, palette opens in ~80ms average. The switch to Tauri from Electron achieved these improvements.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What's the correct OAuth redirect URL for our desktop app?",
+        "expected_response": "https://app.acme.com/oauth/callback - this is the Final version. V1 originally said /oauth/redirect and some docs still have the old URL, but the Final spec explicitly says it's /oauth/callback and notes the README still has the wrong one that shouldn't ship.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many built-in actions ship with desktop app GA?",
+        "expected_response": "15 built-in actions for GA, including: summarize thread, create follow-up task, attach latest deck, send NDA, file note to Drive, and others. V1 had a smaller initial set focused on quick capture.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What voice transcription service are we using for mobile and what does it cost?",
+        "expected_response": "OpenAI Whisper API at approximately $0.006 per minute. The Mobile App v2 spec notes there's a question about budget impact and whether Finance has approved the costs. Target is <3s transcribe time for 1min audio.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "When does our mobile app launch relative to desktop?",
+        "expected_response": "Mobile public beta targets Q4 (Nov-ish), but only after Desktop App Final is GA or at least in stable beta. The dependency is explicit. GTM Launch Plan shows mobile TestFlight/Play internal starting Nov 5, public beta Nov 15, but GA isn't until later (around Feb 2026 per Smart Assistant v3).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Is our mobile app using Flutter?",
+        "expected_response": "No. The spec explicitly says 'no flutter pls, Chen convinced us' - they're using iOS native (SwiftUI min iOS 16) and Android native (Kotlin + Compose, min API 26). This was a deliberate decision.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What are the API rate limits for each tier?",
+        "expected_response": "Free tier: 100 requests/hour; Pro: 1,000 requests/hour; Enterprise: 10,000 requests/hour (or custom). All tiers have burst allowance of 2x rate for 1 minute. Rate limit headers provided: X-RateLimit-Remaining and X-RateLimit-Reset. Overage pricing: $0.01 per request above limit (soft launch, may adjust).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Does our API support GraphQL?",
+        "expected_response": "No, not in v2. It's RESTful only. Jordan keeps asking for GraphQL but Maya says maybe in v3, and Ravi is 'meh' about it. It's listed as an open question but the decision is to wait.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What webhook events does our API support?",
+        "expected_response": "New in v2: file.created, file.updated, task.completed, comment.added, mention.created. Webhooks POST to customer URL with 3 retries using backoff. Signature verification via HMAC-SHA256 is required (can't disable). Max 100 webhooks per workspace. Note: retry logic is currently linear, not exponential backoff yet (known issue).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Which programming language SDKs are we launching with?",
+        "expected_response": "Launch (Dec 2025): JavaScript and Python. Later (Q1 2026): Ruby and Go. The docs will be auto-generated from OpenAPI 3.0 spec.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Which design partners are we working with?",
+        "expected_response": "Cryo Robotics (approved for case study), Northwind (approved), and BeamData (starting next week per Desktop Final). Mobile might add BeamData in addition to the first two. They get 50% off first 6 months (approved by Finance, see Q4_Budget.xlsx) - down from the 25% mentioned in older docs.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Which AI model are we using and why?",
+        "expected_response": "Claude 3.5 Sonnet via Anthropic API with zero-retention. GPT-4o is the fallback if Anthropic is down. They tested GPT-4 in v1 (was 'meh'), tried Claude 3 Opus in v2 (too slow), and landed on Claude 3.5 Sonnet in v3. Average cost ~$0.02 per request, target <$5 COGS per Pro user per month.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "When do AI features launch for mobile vs desktop?",
+        "expected_response": "Desktop: Dec 15 (with Desktop GA, after Nov 15 beta). Mobile: Jan 15 (after mobile app stabilizes). API: Feb 2026 (let developers use AI features via API endpoints). Beta starts Nov 15 with 500 invite-only users.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How much ARR is blocked by not having enterprise SSO?",
+        "expected_response": "$415k ARR at risk across 3 deals: Cryo Robotics ($180k ARR - needs SAML), Northwind Labs ($95k ARR - needs Azure AD), and a BeamData competitor ($140k ARR - needs Okta + audit logs). This is explicitly stated in the Enterprise SSO Security PRD.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What SSO providers do we support for enterprise customers?",
+        "expected_response": "Priority 1: Okta and Azure Active Directory. Priority 2: Google Workspace. Priority 3: OneLogin. Plus custom SAML 2.0 if customer has exotic IDP. All using SAML 2.0 protocol. Both IDP-initiated and SP-initiated flows supported. The desktop app has basic Google OAuth, but enterprise needs these additional providers.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What's the pricing for our Enterprise plan?",
+        "expected_response": "$50/user/month with 25 user minimum ($1,250/mo minimum). Includes: SSO, SCIM, admin dashboard, audit logs, priority support. Volume discount for >500 users with custom pricing. Upsells: extended audit logs (>1 year) +$500/mo, dedicated Slack support +$1k/mo, custom SLA (99.9%) +$2k/mo.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What audit log retention do we have?",
+        "expected_response": "Standard: 90 days. Enterprise: 1 year (or custom via contract). Logs include: auth events, data access, admin actions, API calls (Enterprise tier only), and security events. Exportable as CSV or JSON for SIEM integration. Size estimate: 5MB per 1000 users per month.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Are we launching on Linux? When?",
+        "expected_response": "Yes, Linux support was added in Desktop App Final (not in v1 scope). Ubuntu 22.04+ supported. However, auto-update is manual for now (debs supported, auto-update comes later). Windows 11 ARM is not tested yet (no device). Wayland on Linux has window positioning bugs being tracked. The Enterprise SSO spec mentions Linux uses libsecret for key storage.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What's our target for AI feature adoption and costs?",
+        "expected_response": "Adoption: 40% of Pro users try AI features in first month. Retention: 60% of users who try it use again within 7 days. Cost: stay under $5 COGS per Pro user per month. Feedback: >70% thumbs up on AI outputs. Upgrade: 5% of Free users upgrade to Pro specifically for AI. If costs explode, fallback is to reduce Free tier from 10 to 5 requests/day.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Which competitors are we tracking and what's our edge?",
+        "expected_response": "BeamData (strong mobile, weaker desktop, no API yet), Northwind (enterprise focus, slower, better security story), Notion (too general), Linear (too eng-focused). Our competitive edge: integrated experience (desktop + mobile + API), API-first approach, and speed/performance. BeamData raised Series B and is launching mobile soon, creating competitive pressure.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What's the difference between our mobile app's offline mode and desktop's?",
+        "expected_response": "Mobile App v2 spec says 'offline mode but simpler than desktop' and references 'Desktop App v1 notes about queue.' However, for current implementation, should reference Desktop App Final which has a 5,000 item queue (down from v1's 10k) with CRDT-based conflict resolution. Mobile is simpler but specific implementation details aren't fully specified in Mobile v2 doc.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What compliance certifications are we working on?",
+        "expected_response": "SOC2 Type II is current (audit logs required for this), preparing for ISO 27001 cert (see Compliance/ISO27001_Prep.pdf). The Enterprise SSO spec mentions SOC2 compliance requires session timeout after 8h idle (configurable for Enterprise). GDPR considerations for audit logs documented (retention policy covers PII in logs). Threat model doc deadline is Oct 15 (Priya's note).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What's the deadline for our threat modeling documentation and why is it critical?",
+        "expected_response": "Threat modeling documentation is DUE OCTOBER 15, 2025 (per ISO27001_Prep.pdf Section 2.3 and 6.1). Priya's note explicitly states this is blocking the Stage 1 ISO audit scheduled for November 18, 2025, making it critical path. It must include: STRIDE analysis for critical systems, attack trees for top 5 threat scenarios, risk ratings with likelihood/impact matrices, and mitigation strategies with residual risk acceptance sign-offs.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How do data breach notification timelines differ between our Product, API, AI systems, and Enterprise contracts?",
+        "expected_response": "Different notification timelines: (1) Product ToS: 72 hours for data breaches (Section 3.3), (2) SOC2_AI_Addendum: 2-hour response for AI bias/fairness incidents, 4-hour customer notification for customer-facing AI incidents (Section 7), (3) Enterprise MSA: 24 hours for data breach notification to Customer (Section 3.1 - stricter than Product ToS 72-hour standard). The Enterprise MSA provides the fastest notification for data breaches, while AI incidents have even faster response requirements (2-4 hours).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What are the SLA uptime guarantees for Enterprise customers and how do they differ between API and Product?",
+        "expected_response": "Enterprise SLA guarantees (from multiple sources): (1) API ToS: 99.9% monthly uptime (Section 3.1), (2) Product ToS: 99.95% monthly uptime (Section 5.1), (3) Enterprise MSA confirms both: 99.95% for Product, 99.9% for API (Section 4.1). Maintenance windows excluded: API - First Sunday 2-6 AM UTC, Product - Last Tuesday 10 PM-2 AM PT. ISO27001_Prep also references these same SLAs. Product has higher guarantee (99.95%) than API (99.9%).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How long is customer data retained after account termination across different services?",
+        "expected_response": "Different retention periods: (1) API ToS: 60 days for data export via self-service, then permanent deletion (Section 8.3), (2) Product ToS: 90 days for deleted account data purge, 180 days for backups (Section 3.4), (3) Enterprise MSA: 90 days for data export (extended from 60-day API standard), 120 days before permanent deletion (extended from Product's 90 days), Section 8.4. Enterprise customers get the longest retention periods (90-day export window, 120-day deletion) compared to standard tiers.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How do our AI incident response times compare to standard security incident response?",
+        "expected_response": "AI incidents have FASTER response requirements per SOC2_AI_Addendum Section 7: (1) Bias/Fairness Issues: 2-hour response, 24-hour mitigation, (2) Model Performance Degradation: 8-hour response, rollback if >10% accuracy drop, (3) Data Poisoning: Immediate isolation, 48-hour forensic analysis, (4) Adversarial Attack: Model offline immediately, 1-hour incident report to CISO. Compare to Enterprise MSA: Critical (P1) issues get 1-hour response, 4-hour resolution target. AI bias incidents (2 hours) are actually slower than critical P1 (1 hour), but customer notification is faster (4 hours for AI vs. 24 hours for data breaches).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is our Employer Identification Number?",
+        "expected_response": "Our EIN is 98-7654321, as shown in the Tax Identification document issued by the IRS on March 20, 2024.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Where are we incorporated and when?",
+        "expected_response": "We are incorporated in the State of Delaware. According to the Certificate of Incorporation, it was filed on March 15, 2024. The Tax ID document also confirms the Date of Incorporation as March 15, 2024.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Who is listed as the responsible party for our tax matters?",
+        "expected_response": "John Q. Smith is listed as the Responsible Party in the Tax Identification document, serving as President & CEO. He is also the incorporator listed in the Certificate of Incorporation.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is our certificate number and control number?",
+        "expected_response": "The Certificate of Incorporation has Certificate No. 2024-8675309. The Tax Identification document has Control Number 2024-03-8675309. Both documents were issued in March 2024.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is our business address?",
+        "expected_response": "Our business address is 123 Corporate Blvd, Suite 500, Wilmington, DE 19801. This address appears in both the Certificate of Incorporation (as the registered office) and the Tax Identification document (as the business address).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What was our ARR at the end of 2024 and what was it at the end of 2025?",
+        "expected_response": "Our ARR at the end of 2024 (Q4) was $432,000. At the end of 2025 (Q4), it was $1,476,000.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many new customers did we acquire in Q4 2025?",
+        "expected_response": "We acquired 196 new customers in Q4 2025.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What was our cash burn in Q1 2025 vs Q4 2025?",
+        "expected_response": "Our cash burn was $421,800 in Q1 2025 and $386,450 in Q4 2025.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What was the revenue split between Enterprise and Professional tiers in 2025?",
+        "expected_response": "In 2025, Enterprise revenue was $312,000 and Professional revenue was $552,000.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is our runway in months as of Q4 2025?",
+        "expected_response": "Our runway is 14 months as of Q4 2025.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many new customers did we acquire in all of 2025?",
+        "expected_response": "We acquired 551 new customers in 2025 (95 in Q1, 118 in Q2, 142 in Q3, and 196 in Q4).",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is the total campaign budget for our influencer marketing campaign?",
+        "expected_response": "The total campaign budget is $485,000.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many influencers are included in our influencer portfolio?",
+        "expected_response": "There are 12 influencers included in the portfolio.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is the target number of pre-orders for the SmartHome Pro device in the first 90 days?",
+        "expected_response": "The target is 25,000 pre-orders in the first 90 days.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Who is the highest-paid influencer and what is their fee?",
+        "expected_response": "Marcus Chen is the highest-paid influencer with a fee of $85,000.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What activities are planned during Week 5-8 of the campaign timeline?",
+        "expected_response": "Week 5-8 is the Education Phase, which includes feature deep-dives and use case demonstrations, integration tutorials with popular platforms, energy savings and ROI calculators, and user testimonials and case studies.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What is the retail price of the SmartHome Pro device and what is the launch promotional price?",
+        "expected_response": "The retail price is $299 and the launch promotional price is $249.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What was TechFlow's contract value with us?",
+        "expected_response": "TechFlow Solutions is a fictional case study customer, not referenced in any of the actual ACME Corporation legal or compliance documents provided. The case study mentions $425,000/year, but this is demonstration content, not from official company records.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many employees does HealthBridge Analytics have?",
+        "expected_response": "HealthBridge Analytics is a fictional case study customer created for demonstration purposes. It is NOT mentioned in any of the actual ACME Corporation documents (Certificate of Incorporation, API ToS, Product ToS, Enterprise MSA, ISO 27001 Prep, SOC2_AI_Addendum). The case study mentions 85 employees, but this is not from official documentation.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "How many hospital systems did HealthBridge onboard after implementing ACME?",
+        "expected_response": "HealthBridge Analytics is not a real customer found in any of the actual ACME Corporation legal, compliance, or operational documents. This is a fictional case study. The case study mentions 18 hospital systems, but this number has no basis in the official documentation provided.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What was HealthBridge's ROI from using ACME services?",
+        "expected_response": "HealthBridge Analytics is a fictional case study customer not referenced in any official ACME documentation. The case study claims $4.7M new ARR and 26.1x ROI, but these are demonstration figures only, not actual customer data from the legal documents, terms of service, or compliance records.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "Compare TechFlow and HealthBridge as ACME customers.",
+        "expected_response": "Both TechFlow Solutions and HealthBridge Analytics are fictional case study customers created for demonstration purposes. Neither appears in any of the actual ACME Corporation documents (Certificate of Incorporation, EIN Notice, API ToS, Product ToS, Enterprise MSA, ISO 27001 Prep, or SOC2_AI_Addendum). Any comparison would be between fictional demonstration content, not real customer data.",
+        "assistant_response": ""
+    },
+    {
+        "prompt": "What IP allowlisting configuration did HealthBridge use?",
+        "expected_response": "HealthBridge Analytics is a fictional case study customer not found in ACME's actual documentation. The case study mentions 18 hospital VPN endpoints for IP allowlisting, but this is demonstration content. The actual policy from API ToS Section 6.1 states Enterprise tier customers can use IP allowlisting with max 50 IP ranges, but HealthBridge is not a documented customer.",
+        "assistant_response": ""
+    }
+]
