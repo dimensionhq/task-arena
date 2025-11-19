@@ -199,9 +199,9 @@ We welcome contributions to expand and improve the Task Arena benchmark! Please 
 If you use Task Arena in your research or product evaluation, please cite:
 
 ```bibtex
-@misc{taskarena2024,
+@misc{taskarena2025,
   title={Task Arena: A Benchmark for Real-World AI Assistant Evaluation},
-  year={2024},
+  year={2025},
   url={https://github.com/yourusername/task-arena-benchmark}
 }
 ```
